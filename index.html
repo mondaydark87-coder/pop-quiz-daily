@@ -2,75 +2,101 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Pop Quiz Daily</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
         }
 
         body {
-            font-family: 'Arial', sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 20px;
+            padding: 10px;
         }
 
         .container {
             background: white;
             border-radius: 20px;
-            padding: 40px;
+            padding: 30px 20px;
             max-width: 700px;
             width: 100%;
             box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-height: 95vh;
+            overflow-y: auto;
         }
 
         h1 {
             color: #667eea;
             text-align: center;
-            margin-bottom: 10px;
-            font-size: 2.5em;
+            margin-bottom: 8px;
+            font-size: 2em;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
         }
 
         .subtitle {
             text-align: center;
             color: #666;
-            margin-bottom: 30px;
+            margin-bottom: 20px;
             font-style: italic;
+            font-size: 0.95em;
         }
 
         .game-info {
             background: #f0f0ff;
-            padding: 20px;
+            padding: 15px;
             border-radius: 10px;
-            margin-bottom: 20px;
+            margin-bottom: 15px;
             text-align: center;
         }
 
         .score-display {
-            font-size: 2em;
+            font-size: 1.8em;
             font-weight: bold;
             color: #667eea;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .score-display {
+                font-size: 1.5em;
+            }
         }
 
         .multiplier {
-            font-size: 1.5em;
+            font-size: 1.3em;
             color: #764ba2;
             font-weight: bold;
         }
 
+        .powerup-active-badge {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #333;
+            padding: 8px 15px;
+            border-radius: 20px;
+            margin-top: 10px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
         .timer-container {
             background: #e0e0e0;
-            height: 30px;
-            border-radius: 15px;
+            height: 25px;
+            border-radius: 12px;
             overflow: hidden;
-            margin-bottom: 20px;
+            margin-bottom: 15px;
         }
 
         .timer-bar {
@@ -82,6 +108,7 @@
             justify-content: center;
             color: white;
             font-weight: bold;
+            font-size: 0.9em;
         }
 
         .timer-bar.warning {
@@ -89,41 +116,59 @@
         }
 
         .question-container {
-            margin: 30px 0;
+            margin: 20px 0;
         }
 
         .question-number {
             color: #667eea;
             font-weight: bold;
             margin-bottom: 10px;
+            font-size: 0.95em;
         }
 
         .question-text {
-            font-size: 1.3em;
-            margin-bottom: 20px;
+            font-size: 1.15em;
+            margin-bottom: 15px;
             color: #333;
             line-height: 1.4;
         }
 
+        @media (max-width: 768px) {
+            .question-text {
+                font-size: 1.05em;
+            }
+        }
+
         .options {
             display: grid;
-            gap: 15px;
+            gap: 12px;
         }
 
         .option-button {
-            padding: 15px 20px;
+            padding: 12px 15px;
             background: white;
             border: 3px solid #667eea;
             border-radius: 10px;
-            font-size: 1.1em;
+            font-size: 1em;
             cursor: pointer;
             transition: all 0.3s;
             text-align: left;
         }
 
+        @media (max-width: 768px) {
+            .option-button {
+                padding: 14px 12px;
+                font-size: 0.95em;
+            }
+        }
+
         .option-button:hover {
             background: #f0f0ff;
-            transform: translateX(5px);
+            transform: translateX(3px);
+        }
+
+        .option-button:active {
+            transform: scale(0.98);
         }
 
         .option-button.correct {
@@ -138,17 +183,31 @@
             border-color: #f44336;
         }
 
+        .option-button.revealed {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #333;
+            border-color: #ffa500;
+            font-weight: bold;
+        }
+
         .option-button:disabled {
             cursor: not-allowed;
         }
 
         .feedback {
             text-align: center;
-            padding: 20px;
-            margin: 20px 0;
+            padding: 15px;
+            margin: 15px 0;
             border-radius: 10px;
-            font-size: 1.2em;
+            font-size: 1em;
             font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .feedback {
+                font-size: 0.95em;
+                padding: 12px;
+            }
         }
 
         .feedback.correct {
@@ -161,31 +220,68 @@
             color: #721c24;
         }
 
-        .start-screen, .end-screen, .already-played {
+        .start-screen, .end-screen, .already-played, .powerup-selection {
             text-align: center;
         }
 
-        .start-button, .share-button, .stats-button {
-            padding: 20px 40px;
-            font-size: 1.3em;
+        .start-button, .share-button, .stats-button, .powerup-button {
+            padding: 18px 35px;
+            font-size: 1.15em;
             background: #667eea;
             color: white;
             border: none;
             border-radius: 10px;
             cursor: pointer;
-            margin: 10px;
+            margin: 8px;
             font-weight: bold;
+            transition: all 0.3s;
         }
 
-        .start-button:hover, .share-button:hover, .stats-button:hover {
+        @media (max-width: 768px) {
+            .start-button, .share-button, .stats-button, .powerup-button {
+                padding: 15px 25px;
+                font-size: 1em;
+                width: calc(100% - 16px);
+                margin: 8px;
+            }
+        }
+
+        .start-button:hover, .share-button:hover, .stats-button:hover, .powerup-button:hover {
             background: #764ba2;
+            transform: translateY(-2px);
+        }
+
+        .start-button:active, .share-button:active, .stats-button:active, .powerup-button:active {
+            transform: translateY(0);
+        }
+
+        .reveal-button {
+            padding: 12px 25px;
+            font-size: 1em;
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #333;
+            border: 2px solid #ffa500;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 15px auto;
+            font-weight: bold;
+            display: block;
+            transition: all 0.3s;
+        }
+
+        .reveal-button:hover {
+            transform: scale(1.05);
+        }
+
+        .reveal-button:active {
+            transform: scale(0.98);
         }
 
         .stats-display {
             background: #f0f0ff;
-            padding: 20px;
+            padding: 15px;
             border-radius: 10px;
-            margin: 20px 0;
+            margin: 15px 0;
         }
 
         .stat-row {
@@ -193,6 +289,10 @@
             justify-content: space-between;
             padding: 10px 0;
             border-bottom: 1px solid #ddd;
+        }
+
+        .stat-row:last-child {
+            border-bottom: none;
         }
 
         .stat-label {
@@ -203,52 +303,64 @@
         .rank-section {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
-            padding: 25px;
+            padding: 20px;
             border-radius: 15px;
-            margin: 20px 0;
+            margin: 15px 0;
             text-align: center;
         }
 
+        @media (max-width: 768px) {
+            .rank-section {
+                padding: 18px 15px;
+            }
+        }
+
         .rank-title {
-            font-size: 0.9em;
+            font-size: 0.85em;
             opacity: 0.9;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .rank-name {
-            font-size: 2.5em;
+            font-size: 2.2em;
             font-weight: bold;
-            margin: 10px 0;
+            margin: 8px 0;
+        }
+
+        @media (max-width: 768px) {
+            .rank-name {
+                font-size: 1.8em;
+            }
         }
 
         .rank-score {
-            font-size: 1.1em;
-            margin: 10px 0;
+            font-size: 1em;
+            margin: 8px 0;
         }
 
         .rank-next {
-            margin-top: 20px;
-            padding-top: 20px;
+            margin-top: 15px;
+            padding-top: 15px;
             border-top: 2px solid rgba(255,255,255,0.3);
         }
 
         .rank-next-label {
-            font-size: 0.9em;
+            font-size: 0.85em;
             opacity: 0.9;
             margin-bottom: 5px;
         }
 
         .rank-next-icon {
-            font-size: 2em;
-            margin: 10px 0;
+            font-size: 1.8em;
+            margin: 8px 0;
         }
 
         .progress-bar-container {
             background: rgba(255,255,255,0.3);
-            height: 25px;
-            border-radius: 12px;
+            height: 22px;
+            border-radius: 11px;
             overflow: hidden;
-            margin: 15px 0;
+            margin: 12px 0;
         }
 
         .progress-bar-fill {
@@ -258,45 +370,64 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.85em;
+            font-size: 0.8em;
             font-weight: bold;
             color: #667eea;
         }
 
         .progress-text {
-            font-size: 0.9em;
+            font-size: 0.85em;
             margin-top: 5px;
         }
 
         .rank-up-banner {
             background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
             color: #333;
-            padding: 30px;
+            padding: 25px;
             border-radius: 15px;
-            margin: 20px 0;
+            margin: 15px 0;
             text-align: center;
             border: 3px solid #ffa500;
         }
 
+        @media (max-width: 768px) {
+            .rank-up-banner {
+                padding: 20px 15px;
+            }
+        }
+
         .rank-up-title {
-            font-size: 2em;
+            font-size: 1.8em;
             font-weight: bold;
-            margin-bottom: 15px;
+            margin-bottom: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .rank-up-title {
+                font-size: 1.5em;
+            }
         }
 
         .rank-up-icon {
-            font-size: 4em;
-            margin: 15px 0;
+            font-size: 3.5em;
+            margin: 12px 0;
         }
 
         .rank-up-name {
-            font-size: 2.5em;
+            font-size: 2.2em;
             font-weight: bold;
-            margin: 10px 0;
+            margin: 8px 0;
+        }
+
+        @media (max-width: 768px) {
+            .rank-up-name {
+                font-size: 1.8em;
+            }
         }
 
         .legendary-display {
             background: linear-gradient(135deg, #ff6b6b 0%, #feca57 50%, #48dbfb 100%);
+            background-size: 200% 200%;
             animation: rainbow 3s ease infinite;
         }
 
@@ -305,31 +436,97 @@
             50% { background-position: 100% 50%; }
         }
 
+        .powerup-card {
+            background: #f8f9fa;
+            border: 3px solid #667eea;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .powerup-card {
+                padding: 15px;
+                margin: 12px 0;
+            }
+        }
+
+        .powerup-icon {
+            font-size: 3em;
+            margin: 10px 0;
+        }
+
+        .powerup-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 8px 0;
+        }
+
+        .powerup-description {
+            color: #666;
+            margin: 8px 0;
+            font-size: 0.95em;
+        }
+
+        .powerup-status {
+            margin-top: 8px;
+            font-weight: bold;
+            color: #28a745;
+        }
+
+        .powerup-status.unavailable {
+            color: #dc3545;
+        }
+
         .hidden {
             display: none;
         }
 
         .emoji-result {
-            font-size: 2em;
+            font-size: 1.6em;
             margin: 10px 0;
+            word-wrap: break-word;
+        }
+
+        @media (max-width: 768px) {
+            .emoji-result {
+                font-size: 1.3em;
+            }
         }
 
         .already-played-message {
             background: #fff3cd;
             border: 2px solid #ffc107;
-            padding: 30px;
+            padding: 25px;
             border-radius: 15px;
-            margin: 20px 0;
+            margin: 15px 0;
+        }
+
+        @media (max-width: 768px) {
+            .already-played-message {
+                padding: 20px 15px;
+            }
         }
 
         .already-played-message h2 {
             color: #856404;
-            margin-bottom: 15px;
+            margin-bottom: 12px;
         }
 
         .already-played-message p {
             color: #856404;
-            font-size: 1.1em;
+            font-size: 1.05em;
+        }
+
+        .skip-button {
+            background: #6c757d;
+            margin-top: 15px;
+        }
+
+        .skip-button:hover {
+            background: #5a6268;
         }
     </style>
 </head>
@@ -345,7 +542,7 @@
                 <p>Answer 10 questions with 20 seconds each!</p>
                 <p>Correct answers in a row increase your multiplier up to 10x!</p>
             </div>
-            <button class="start-button" onclick="startQuiz()">Start Quiz</button>
+            <button class="start-button" onclick="showPowerUpSelection()">Start Quiz</button>
             <button class="stats-button" onclick="showAllTimeStats()">View All-Time Stats</button>
         </div>
 
@@ -356,7 +553,39 @@
                 <p>Come back tomorrow for Quiz #<span id="nextQuizNumber"></span></p>
                 <p style="margin-top: 15px; font-size: 0.9em;">New questions daily at midnight</p>
             </div>
+            <button class="share-button" onclick="shareTodayResult()">Share Today's Result</button>
             <button class="stats-button" onclick="showAllTimeStats()">View All-Time Stats</button>
+        </div>
+
+        <!-- Power-Up Selection Screen -->
+        <div id="powerupScreen" class="powerup-selection hidden">
+            <h2 style="color: #667eea; margin-bottom: 20px; text-align: center;">Choose Your Power-Up</h2>
+            
+            <div class="powerup-card">
+                <div class="powerup-icon">🛡️</div>
+                <div class="powerup-name">Shield</div>
+                <div class="powerup-description">Protect your multiplier on first wrong answer</div>
+                <div class="powerup-status" id="shieldStatus">1 available</div>
+                <button class="powerup-button" id="shieldButton" onclick="selectPowerUp('shield')">Use Shield</button>
+            </div>
+
+            <div class="powerup-card">
+                <div class="powerup-icon">⚡</div>
+                <div class="powerup-name">Double Points</div>
+                <div class="powerup-description">Earn 2x points for entire game</div>
+                <div class="powerup-status" id="doubleStatus">1 available</div>
+                <button class="powerup-button" id="doubleButton" onclick="selectPowerUp('double')">Use Double Points</button>
+            </div>
+
+            <div class="powerup-card">
+                <div class="powerup-icon">💡</div>
+                <div class="powerup-name">Reveal Answer</div>
+                <div class="powerup-description">Show correct answer for one question</div>
+                <div class="powerup-status" id="revealStatus">1 available</div>
+                <button class="powerup-button" id="revealButton" onclick="selectPowerUp('reveal')">Use Reveal</button>
+            </div>
+
+            <button class="start-button skip-button" onclick="selectPowerUp('none')">Skip - No Power-Up</button>
         </div>
 
         <!-- Quiz Screen -->
@@ -365,11 +594,14 @@
                 <div class="score-display">Score: <span id="currentScore">0</span></div>
                 <div class="multiplier">Multiplier: <span id="multiplier">1</span>x</div>
                 <div>Question <span id="questionNum">1</span>/10</div>
+                <div id="powerupBadge" class="hidden"></div>
             </div>
 
             <div class="timer-container">
                 <div id="timerBar" class="timer-bar">20s</div>
             </div>
+
+            <button id="revealAnswerButton" class="reveal-button hidden" onclick="useRevealPowerUp()">💡 Reveal Answer</button>
 
             <div class="question-container">
                 <div class="question-number">Question <span id="qNum">1</span></div>
@@ -400,6 +632,10 @@
                 <div class="stat-row">
                     <span class="stat-label">Accuracy</span>
                     <span id="accuracy">0</span>%
+                </div>
+                <div id="powerupUsedRow" class="stat-row hidden">
+                    <span class="stat-label">Power-Up Used</span>
+                    <span id="powerupUsedName"></span>
                 </div>
             </div>
 
@@ -450,13 +686,29 @@
                 </div>
             </div>
 
+            <div class="stats-display">
+                <div class="stat-row">
+                    <span class="stat-label">🛡️ Shields Available</span>
+                    <span id="statShields">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">⚡ Double Points Available</span>
+                    <span id="statDouble">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">💡 Reveals Available</span>
+                    <span id="statReveal">0</span>
+                </div>
+            </div>
+
+            <button class="share-button" onclick="shareOverallStats()">Share Overall Stats</button>
             <button class="start-button" onclick="backToStart()">Back to Start</button>
         </div>
     </div>
 
     <script>
-        // All 119 questions
-        const questionBank = [{"question": "A Cosmo has vodka, lime juice, cranberry juice, and what?", "options": ["Peach schnapps", "Maraschino liquor", "Bitters", "Triple sec"], "answer": "Triple sec", "category": "General", "difficulty": "Medium"}, {"question": "A filet mignon and a strip steak are part of what bigger steak?", "options": ["New York strip", "Ribeye", "T-bone", "Sirloin"], "answer": "T-bone", "category": "General", "difficulty": "Medium"}, {"question": "A primate called the slow loris emits a deadly toxin from its...?", "options": ["Toes", "Ears", "Eyes", "Elbows"], "answer": "Elbows", "category": "General", "difficulty": "Medium"}, {"question": "A Yelp review is based out of how many stars?", "options": ["3", "4", "5", "6"], "answer": "5", "category": "General", "difficulty": "Medium"}, {"question": "About how big is Mars?", "options": ["Half as big as Earth", "The same size as Earth", "Twice the size of Earth", "Four times the size of Earth"], "answer": "Half as big as Earth", "category": "General", "difficulty": "Medium"}, {"question": "About how far is it around the Earth?", "options": ["4,500 miles", "12,000 miles", "24,500 miles", "30,500 miles"], "answer": "24,500 miles", "category": "General", "difficulty": "Medium"}, {"question": "About how fast is a knot?", "options": ["1.2 mph", "2.8 mph", "5.2 mph", "11.3 mph"], "answer": "1.2 mph", "category": "General", "difficulty": "Medium"}, {"question": "According to Greek mythology, who was forced to sacrifice their daughter Iphigenia to the goddess Artemis?", "options": ["Agamemnon", "Jason", "Hercules", "Aeschylus"], "answer": "Agamemnon", "category": "General", "difficulty": "Medium"}, {"question": "According to Hot Topic's 2007 annual report, nearly 40% of their revenue comes from what?", "options": ["Glow-in-the-dark posters", "Lava lamps", "Band t-shirts", "Dragon statues"], "answer": "Band t-shirts", "category": "General", "difficulty": "Medium"}, {"question": "According to IMDB, how many actors appear in the viral internet sensation Too Many Cooks?", "options": ["37", "47", "57", "67"], "answer": "67", "category": "General", "difficulty": "Medium"}, {"question": "According to IMDb, how tall is Danny DeVito?", "options": ["4'3\"", "4'6\"", "4'9\"", "5'"], "answer": "5'", "category": "General", "difficulty": "Medium"}, {"question": "According to IMDb, how tall is Jake Gyllenhaal?", "options": ["5'5\"", "5'7\"", "5'9\"", "5'11\""], "answer": "5'11\"", "category": "General", "difficulty": "Medium"}, {"question": "According to IMDB, what was the budget for the independent film The Room?", "options": ["$25,000", "$500,000", "$1,750,000", "$6,000,000"], "answer": "$6,000,000", "category": "General", "difficulty": "Medium"}, {"question": "According to legend, who fiddled while Rome burned?", "options": ["Brutus", "Caesar", "Nero", "Caligula"], "answer": "Nero", "category": "General", "difficulty": "Medium"}, {"question": "According to LL Cool J, what did his mama say?", "options": ["There'd be days like this", "To knock you out", "Turn off the lights", "To act like a gentleman"], "answer": "To knock you out", "category": "General", "difficulty": "Medium"}, {"question": "According to the children's singer Raffi, what sat on Jessica?", "options": ["A vampire", "A ghost", "An elephant", "A walrus"], "answer": "An elephant", "category": "General", "difficulty": "Medium"}, {"question": "According to the myth, why did Lady Godiva ride naked on horseback?", "options": ["To liberate women", "To show herself to God", "To lower taxes", "To divorce her husband"], "answer": "To lower taxes", "category": "General", "difficulty": "Medium"}, {"question": "According to the original rules for the card game Uno, how many points is a \"Skip\" card worth?", "options": ["5", "10", "15", "20"], "answer": "20", "category": "General", "difficulty": "Medium"}, {"question": "According to the Raffi song \"Willoughby Wallaby Woo\", which animal keeps crushing children?", "options": ["Bear", "Elephant", "Rhino", "Giraffe"], "answer": "Elephant", "category": "General", "difficulty": "Medium"}, {"question": "According to the site __cuteness.com__, what's the most popular cat name?", "options": ["Kitty", "Bella", "Angel", "Shelly"], "answer": "Bella", "category": "General", "difficulty": "Medium"}, {"question": "According to the U.S. Flag Code, how should you display the \"Stars and Stripes\" to call for help?", "options": ["Sideways", "From one corner", "Upside down", "At half mast"], "answer": "Upside down", "category": "General", "difficulty": "Medium"}, {"question": "According to their website, how do you pronounce LaCroix?", "options": ["La-CRUX", "La-CROW", "La-CROY", "La-CRAH"], "answer": "La-CROY", "category": "General", "difficulty": "Medium"}, {"question": "According to tradition, what do the winners of the Indianapolis 500 drink after winning the big race?", "options": ["Grape juice", "Milk", "Champagne", "Formaldehyde"], "answer": "Milk", "category": "General", "difficulty": "Medium"}, {"question": "Adventure Time takes place in which magical land?", "options": ["Terabithia", "Panem", "Ooo", "Finn"], "answer": "Ooo", "category": "General", "difficulty": "Medium"}, {"question": "After you watch the mysterious videotape from The Ring, how long do you have before you die?", "options": ["2 days", "5 days", "7 days", "10 days"], "answer": "7 days", "category": "General", "difficulty": "Medium"}, {"question": "Al Jazeera is broadcast from what country?", "options": ["Turkey", "Qatar", "Saudi Arabia", "Kuwait"], "answer": "Qatar", "category": "General", "difficulty": "Medium"}, {"question": "Alfred Nobel, founder of the Nobel Peace Prize, also invented what?", "options": ["Nerve gas", "Dynamite", "Napalm", "The machine gun"], "answer": "Dynamite", "category": "General", "difficulty": "Medium"}, {"question": "Alive is the movie about plane crash survivors who resort to cannibalism in which mountain range?", "options": ["The Alps", "The Rocky Mountains", "The Andes", "The Himalayas"], "answer": "The Andes", "category": "General", "difficulty": "Medium"}, {"question": "Along with yogurt, what's the other main ingredient in tzatziki?", "options": ["Chick pea", "Corn", "Cucumber", "Tomato"], "answer": "Cucumber", "category": "General", "difficulty": "Medium"}, {"question": "An oenophile is a connoisseur of what?", "options": ["Cars", "Cheese", "Soap", "Wine"], "answer": "Wine", "category": "General", "difficulty": "Medium"}, {"question": "Angel Falls, the world's tallest waterfall, is on what continent?", "options": ["North America", "Africa", "South America", "Australia"], "answer": "South America", "category": "General", "difficulty": "Medium"}, {"question": "Anthrocon is the world's largest convention for what?", "options": ["Porn stars", "Ghost hunters", "Exterminators", "\"Furry\" enthusiasts"], "answer": "\"Furry\" enthusiasts", "category": "General", "difficulty": "Medium"}, {"question": "Antonio Salieri was the rival of which classical composer?", "options": ["Mozart", "Beethoven", "Bach", "Schubert"], "answer": "Mozart", "category": "General", "difficulty": "Medium"}, {"question": "Approximately how long after death does rigor mortis usually set in?", "options": ["One hour", "Two hours", "Five hours", "Ten hours"], "answer": "Two hours", "category": "General", "difficulty": "Medium"}, {"question": "Approximately how many songs did the first iPod boast it could hold?", "options": ["100", "500", "1,000", "5,000"], "answer": "1,000", "category": "General", "difficulty": "Medium"}, {"question": "Approximately how much blood is in the human body?", "options": ["A half gallon", "A gallon and a half", "Three gallons", "Five gallons"], "answer": "A gallon and a half", "category": "General", "difficulty": "Medium"}, {"question": "Archduke Francis Ferdinand was assassinated while visiting what city?", "options": ["Moscow", "Sarajevo", "Budapest", "Reykjavik"], "answer": "Sarajevo", "category": "General", "difficulty": "Medium"}, {"question": "Around how long did the Spanish Inquisition last?", "options": ["25 years", "50 years", "75 years", "350 years"], "answer": "350 years", "category": "General", "difficulty": "Medium"}, {"question": "Around how many baby sea turtles survive to adulthood?", "options": ["1 in 10", "1 in 100", "1 in 1,000", "1 in 10,000"], "answer": "1 in 1,000", "category": "General", "difficulty": "Medium"}, {"question": "Around which temperature does steel start to melt?", "options": ["700 F", "1400 F", "2500 F", "3200 F"], "answer": "2500 F", "category": "General", "difficulty": "Medium"}, {"question": "Artist Cassius Marcellus Coolidge's painting A Friend in Need features...?", "options": ["Melting clocks", "An apple faced man", "A soup can", "Dogs playing poker"], "answer": "Dogs playing poker", "category": "General", "difficulty": "Medium"}, {"question": "Ash Ketchum is the main character on what cartoon?", "options": ["Star Wars: The Clone Wars", "Pok\u00e9mon", "Dragon Ball Z", "Yu-Gi-Oh"], "answer": "Pok\u00e9mon", "category": "General", "difficulty": "Medium"}, {"question": "Assuming someone walks at a constant speed of 3.1 mph, how long would it take them to walk around the Earth?", "options": ["98 days", "293 days", "345 days", "456 days"], "answer": "345 days", "category": "General", "difficulty": "Medium"}, {"question": "Astigmatism is the uneven curvature of what part of the eye?", "options": ["Optic nerve", "Pupil", "Cornea", "Iris"], "answer": "Cornea", "category": "General", "difficulty": "Medium"}, {"question": "At what age does a girl celebrate her Quincea\u00f1era?", "options": ["13", "15", "16", "18"], "answer": "15", "category": "General", "difficulty": "Medium"}, {"question": "At what point do you leave Earth's atmosphere and enter outer space?", "options": ["About 30 miles up", "About 60 miles up", "About 90 miles up", "About 120 miles up"], "answer": "About 60 miles up", "category": "General", "difficulty": "Medium"}, {"question": "B\u00e1nh m\u00ec is what type of Vietnamese cuisine?", "options": ["Cookie", "Noodle dish", "Soup", "Sandwich"], "answer": "Sandwich", "category": "General", "difficulty": "Medium"}, {"question": "Because it's NOT a virus, which of these ailments is the only one that can be treated with an antibiotic?", "options": ["Common cold", "Chickenpox", "Influenza", "Syphilis"], "answer": "Syphilis", "category": "General", "difficulty": "Medium"}, {"question": "Before George Clooney earned a starring role on TV's ER, he once had a role on what short lived series?", "options": ["E/R", "E.R.", "E-R", "E:R"], "answer": "E/R", "category": "General", "difficulty": "Medium"}, {"question": "Behind hydrogen, what is the most abundant element in the universe?", "options": ["Helium", "Nitrogen", "Oxygen", "Carbon"], "answer": "Helium", "category": "General", "difficulty": "Medium"}, {"question": "Beluga caviar comes from what type of fish?", "options": ["Salmon", "Marlin", "Flounder", "Sturgeon"], "answer": "Sturgeon", "category": "General", "difficulty": "Medium"}, {"question": "Betelgeuse is a star in what constellation?", "options": ["The Big Dipper", "Taurus", "The Little Dipper", "Orion"], "answer": "Orion", "category": "General", "difficulty": "Medium"}, {"question": "Beware the Ides of March, which is when exactly?", "options": ["March 1st", "March 15th", "March 22nd", "March 30th"], "answer": "March 15th", "category": "General", "difficulty": "Medium"}, {"question": "Bil Keane is the creator of which comic strip?", "options": ["Mother Goose and Grimm", "Family Circus", "Beetle Bailey", "Hagar the Horrible"], "answer": "Family Circus", "category": "General", "difficulty": "Medium"}, {"question": "Blanka from Street Fighter has what color hair?", "options": ["Orange", "Green", "Yellow", "Red"], "answer": "Orange", "category": "General", "difficulty": "Medium"}, {"question": "Bleeker Street is part of what famous neighborhood?", "options": ["The West End", "Beverly Hills", "Greenwich Village", "The French Quarter"], "answer": "Greenwich Village", "category": "General", "difficulty": "Medium"}, {"question": "Bob Dylan shocked the world by playing an electric set at which music festival?", "options": ["Cornstock Folk Festival", "Blue Sky Folk Festival", "Newport Folk Festival", "New England Folk Festival"], "answer": "Newport Folk Festival", "category": "General", "difficulty": "Medium"}, {"question": "British comedian Steve Coogan has been portraying which character for decades?", "options": ["Mr. Bean", "David Brent", "Alan Partridge", "Tim Bisley"], "answer": "Alan Partridge", "category": "General", "difficulty": "Medium"}, {"question": "By land mass, what is the largest country in the world?", "options": ["Canada", "China", "India", "Russia"], "answer": "Russia", "category": "General", "difficulty": "Medium"}, {"question": "Cancun! Where in Mexico is it?", "options": ["Southeast", "Northeast", "Northwest", "Southwest"], "answer": "Southeast", "category": "General", "difficulty": "Medium"}, {"question": "Cardigan and Pembroke are variations of what adorable dog breed?", "options": ["Corgi", "Pug", "Yorkshire Terrier", "Pomeranian"], "answer": "Corgi", "category": "General", "difficulty": "Medium"}, {"question": "Casablanca is in what country?", "options": ["Algeria", "Morocco", "Libya", "Egypt"], "answer": "Morocco", "category": "General", "difficulty": "Medium"}, {"question": "Catherine the Great was the empress of Russia during which century?", "options": ["17th century", "18th century", "19th century", "20th century"], "answer": "18th century", "category": "General", "difficulty": "Medium"}, {"question": "Chris Crocker became an internet sensation in 2007 when he pleaded for people to leave which celebrity alone?", "options": ["Britney Spears", "Avril Lavigne", "Nelly Furtado", "Kim Kardashian"], "answer": "Britney Spears", "category": "General", "difficulty": "Medium"}, {"question": "Chris Kimball founded which cooking magazine?", "options": ["Bon Appetit", "Cooking Light", "Southern Living", "Cook's Illustrated"], "answer": "Cook's Illustrated", "category": "General", "difficulty": "Medium"}, {"question": "Colin Firth depicted which British ruler in The King's Speech?", "options": ["King Edward V", "King George VI", "King Richard III", "King James II"], "answer": "King George VI", "category": "General", "difficulty": "Medium"}, {"question": "Corona, marrow and mung are all types of what?", "options": ["Beans", "Beers", "Bones", "Bee species"], "answer": "Beans", "category": "General", "difficulty": "Medium"}, {"question": "David Duchovny and Tea Leoni have a child with what unusual name?", "options": ["Coco", "Apple", "Pilot Inspektor", "Kyd"], "answer": "Kyd", "category": "General", "difficulty": "Medium"}, {"question": "David Mitchell and Robert Webb are the stars in which British sitcom?", "options": ["Peep Show", "The Mighty Boosh", "The IT Crowd", "Spaced"], "answer": "Peep Show", "category": "General", "difficulty": "Medium"}, {"question": "Del Close was the guru of what artform?", "options": ["Improv comedy", "Breakdancing", "Jazz fusion", "Miming"], "answer": "Improv comedy", "category": "General", "difficulty": "Medium"}, {"question": "Dictator Mummar Gaddafi's compound included a scrapbook that contained a bunch of pictures of whom?", "options": ["Conservative pundit Ann Coulter", "Secretary of State Condoleeza Rice", "Alaska Governor Sarah Palin", "View host Starr Jones"], "answer": "Secretary of State Condoleeza Rice", "category": "General", "difficulty": "Medium"}, {"question": "Do you know how many calories there are in a Starbucks' Venti Caramel Frappuccino?!", "options": ["310", "510", "710", "910"], "answer": "510", "category": "General", "difficulty": "Medium"}, {"question": "Do you know the way to San Jose?", "options": ["It's 100 miles south of Los Angeles", "It's 50 miles west of Phoenix", "It's 60 miles southwest of San Francisco", "It's 100 miles northwest of San Diego"], "answer": "It's 60 miles southwest of San Francisco", "category": "General", "difficulty": "Medium"}, {"question": "Don't Look Back is a documentary about which musician?", "options": ["Tom Waits", "Neil Young", "Mick Jagger", "Bob Dylan"], "answer": "Bob Dylan", "category": "General", "difficulty": "Medium"}, {"question": "Dumb Starbucks was the brainchild of which comedian?", "options": ["Ashton Kutcher", "Sacha Baron Cohen", "Nathan Fielder", "Tom Green"], "answer": "Nathan Fielder", "category": "General", "difficulty": "Medium"}, {"question": "During which war was Florence Nightingale saving lives?", "options": ["World War I", "The War of 1812", "The Korean War", "The Crimean War"], "answer": "The Crimean War", "category": "General", "difficulty": "Medium"}, {"question": "Easter Island is located off which country?", "options": ["Brazil", "Chile", "Nigeria", "Tanzania"], "answer": "Chile", "category": "General", "difficulty": "Medium"}, {"question": "Edvard Munch painted which work of art?", "options": ["Massacre of the Innocents", "Triumph of Death", "The Scream", "Dogs Playing Poker"], "answer": "The Scream", "category": "General", "difficulty": "Medium"}, {"question": "Fat Tuesday is always how many days before Easter?", "options": ["17", "23", "38", "47"], "answer": "47", "category": "General", "difficulty": "Medium"}, {"question": "Finish the lyrics from the theme song to America's Funniest Home Videos. \"We've got laughs from coast to coast\"/_______", "options": ["\"For you at home\"", "\"So sit back and relax\"", "\"For the whole family\"", "\"To make you smile\""], "answer": "\"To make you smile\"", "category": "General", "difficulty": "Medium"}, {"question": "Fitness guru Jim Fixx died while...?", "options": ["Jogging", "Swimming", "Eating a salad", "Having sex"], "answer": "Jogging", "category": "General", "difficulty": "Medium"}, {"question": "Following his death in 1822, Frankenstein author Mary Shelley carried around her dead husband's...?", "options": ["Head", "Hand", "Heart", "Left eye"], "answer": "Heart", "category": "General", "difficulty": "Medium"}, {"question": "Former Microsoft CEO Steve Ballmer purchased which NBA team in 2014?", "options": ["L.A. Clippers", "New York Knicks", "Oklahoma Thunder", "Dallas Mavericks"], "answer": "L.A. Clippers", "category": "General", "difficulty": "Medium"}, {"question": "Ginger is the name of Barbie's...?", "options": ["Dog", "Niece", "Boss", "Maid"], "answer": "Dog", "category": "General", "difficulty": "Medium"}, {"question": "Good Morning, Miss Bliss became what 90's teen show?", "options": ["Saved By The Bell", "Boy Meets World", "Dawson's Creek", "Clarissa Explains It All"], "answer": "Saved By The Bell", "category": "General", "difficulty": "Medium"}, {"question": "Gregor Mendel is known for his genetic experiments with what life form?", "options": ["Rose bushes", "Canaries", "Bed bugs", "Pea plants"], "answer": "Pea plants", "category": "General", "difficulty": "Medium"}, {"question": "Guy Fawkes was involved in a 1605 plot to assassinate which English ruler?", "options": ["King James I", "King Henry II", "King John", "King George II"], "answer": "King James I", "category": "General", "difficulty": "Medium"}, {"question": "Hank Aaron hit his 755th and final home run while with what team?", "options": ["New York Mets", "Milwaukee Brewers", "Atlanta Braves", "San Francisco Giants"], "answer": "Milwaukee Brewers", "category": "General", "difficulty": "Medium"}, {"question": "High School Musical came out in what year?!", "options": ["2002", "2004", "2006", "2008"], "answer": "2006", "category": "General", "difficulty": "Medium"}, {"question": "Hominy is a type of what?", "options": ["Onion", "Flour", "Corn", "Bean"], "answer": "Corn", "category": "General", "difficulty": "Medium"}, {"question": "Honshu Island is the largest island of what nation?", "options": ["Japan", "Madagascar", "The Philippines", "China"], "answer": "Japan", "category": "General", "difficulty": "Medium"}, {"question": "How did Bruce Willis' character die in The Sixth Sense?", "options": ["Shot", "Struck by car", "Stabbed", "Strangled"], "answer": "Shot", "category": "General", "difficulty": "Medium"}, {"question": "How did comedy musician \"Weird Al\" Yankovic parody Miley Cyrus' \"Party in the USA\" on his Apocalypse album?", "options": ["\"Party in the AAA\"", "\"Party in the PTA\"", "\"Party in the NRA\"", "\"Party in the CIA\""], "answer": "\"Party in the CIA\"", "category": "General", "difficulty": "Medium"}, {"question": "How did John Travolta pronounce Idina Menzel's name during the 2014 Oscars?", "options": ["Adele Dazeem", "Nadia Dalzoo", "Doreen Mensa", "India Mazool"], "answer": "Adele Dazeem", "category": "General", "difficulty": "Medium"}, {"question": "How do I let someone know I'm interested on Tinder?", "options": ["Swipe left", "Swipe right", "Swipe down", "Double tap"], "answer": "Swipe right", "category": "General", "difficulty": "Medium"}, {"question": "How do you make gruel?", "options": ["Boil cabbage", "Boil carrots", "Boil oats", "Boil beets"], "answer": "Boil oats", "category": "General", "difficulty": "Medium"}, {"question": "How do you spell \"RIP\" using letters from the Military Phonetic Alphabet?", "options": ["Robert, Indigo, Peace", "Romeo, India, Papa", "Railroad, Indiana, Port", "Raleigh, Insulin, Puppy"], "answer": "Romeo, India, Papa", "category": "General", "difficulty": "Medium"}, {"question": "How do you spell Shia's last name?", "options": ["LaBouef", "LaBeouf", "LaBuffe", "LaBouf"], "answer": "LaBeouf", "category": "General", "difficulty": "Medium"}, {"question": "How do you spell that song from Mary Poppins?", "options": ["Supercalifragilistteexpialidocious", "Supercalifragilistfiexpialidocious", "Supercalifragilisticexpialidocious", "Supercalifragilistdiexpialidocious"], "answer": "Supercalifragilisticexpialidocious", "category": "General", "difficulty": "Medium"}, {"question": "How does Funyuns describe itself on its package?", "options": ["\"Onion ring snacks\"", "\"Onion ring puffs\"", "\"Puffed onion rings\"", "\"Onion flavored rings\""], "answer": "\"Onion flavored rings\"", "category": "General", "difficulty": "Medium"}, {"question": "How does NBC spell out the signature sound from Law & Order in its closed captioning?", "options": ["\"Doink doink\"", "\"Ching ching\"", "\"Chung chung\"", "\"Thunk thunk\""], "answer": "\"Ching ching\"", "category": "General", "difficulty": "Medium"}, {"question": "How does The Twilight Zone episode \"Time Enough at Last\" end?", "options": ["He steps on his glasses", "The magic stopwatch breaks", "The astronauts are really on Earth", "It's really a cookbook"], "answer": "He steps on his glasses", "category": "General", "difficulty": "Medium"}, {"question": "How far do the horses run at the Kentucky Derby?", "options": ["Two miles", "One and one quarter mile", "One and one half mile", "One and three quarter miles"], "answer": "One and one half mile", "category": "General", "difficulty": "Medium"}, {"question": "How fast is the speed of sound?", "options": ["768 mph or 1,236 kmh", "1,521 mph or 2,448 kmh", "2,901mph or 4,669kmh", "5,107mph or 8,219kmh"], "answer": "768 mph or 1,236 kmh", "category": "General", "difficulty": "Medium"}, {"question": "How long did Rip Van Winkle sleep?", "options": ["20 years", "40 years", "60 years", "80 years"], "answer": "20 years", "category": "General", "difficulty": "Medium"}, {"question": "How long did the Ottoman Empire last?", "options": ["142 years", "286 years", "392 years", "624 years"], "answer": "624 years", "category": "General", "difficulty": "Medium"}, {"question": "How long does it take sunlight to reach Earth?", "options": ["About 8 minutes", "About 12 minutes", "About 16 minutes", "About 25 minutes"], "answer": "About 8 minutes", "category": "General", "difficulty": "Medium"}, {"question": "How long is a fortnight?", "options": ["2 days", "1 week", "2 weeks", "1 month"], "answer": "2 weeks", "category": "General", "difficulty": "Medium"}, {"question": "How long is a furlong?", "options": ["One eighth of a mile", "One fourth of a mile", "One half of a mile", "A mile"], "answer": "One eighth of a mile", "category": "General", "difficulty": "Medium"}, {"question": "How long is a routing number on a check?", "options": ["Five digits", "Seven digits", "Nine digits", "Eleven digits"], "answer": "Nine digits", "category": "General", "difficulty": "Medium"}, {"question": "How long is a year on Mars?", "options": ["89 Earth days", "201 Earth days", "432 Earth days", "687 Earth days"], "answer": "687 Earth days", "category": "General", "difficulty": "Medium"}, {"question": "How long is an NHL rink?", "options": ["100 feet", "200 feet", "250 feet", "300 feet"], "answer": "200 feet", "category": "General", "difficulty": "Medium"}, {"question": "How long is Chipmunks 2: The Squeakquel?", "options": ["121 minutes", "96 minutes", "88 minutes", "104 minutes"], "answer": "88 minutes", "category": "General", "difficulty": "Medium"}, {"question": "How long is the Appalachian Trail?", "options": ["600 miles", "1,200 miles", "2,200 miles", "4,400 miles"], "answer": "2,200 miles", "category": "General", "difficulty": "Medium"}, {"question": "How long of a gap was there between the release of Mad Max: Beyond Thunderdome and Mad Max: Fury Road?", "options": ["15 years", "20 years", "25 years", "30 years"], "answer": "30 years", "category": "General", "difficulty": "Medium"}, {"question": "How long should you boil a 1 lb. lobster?", "options": ["5-7 minutes", "12-15 minutes", "19-22 minutes", "25-30 minutes"], "answer": "12-15 minutes", "category": "General", "difficulty": "Medium"}, {"question": "How long was Benedict XVI's tenure as pope?", "options": ["IV years", "VIII years", "X years", "XII years"], "answer": "VIII years", "category": "General", "difficulty": "Medium"}, {"question": "How long was Juliet's coma supposed to last in Romeo and Juliet?", "options": ["Two hours", "Two and twenty hours", "Two and forty hours", "Two and sixty hours"], "answer": "Two and forty hours", "category": "General", "difficulty": "Medium"}, {"question": "How many actors portrayed the Doctor in Doctor Who before David Tennant?", "options": ["3", "5", "9", "13"], "answer": "9", "category": "General", "difficulty": "Medium"}];
+        // All 163 questions
+        const questionBank = [{"question": "A Cosmo has vodka, lime juice, cranberry juice, and what?", "options": ["Peach schnapps", "Maraschino liquor", "Bitters", "Triple sec"], "answer": "Triple sec", "category": "General", "difficulty": "Medium"}, {"question": "A filet mignon and a strip steak are part of what bigger steak?", "options": ["New York strip", "Ribeye", "T-bone", "Sirloin"], "answer": "T-bone", "category": "General", "difficulty": "Medium"}, {"question": "A primate called the slow loris emits a deadly toxin from its...?", "options": ["Toes", "Ears", "Eyes", "Elbows"], "answer": "Elbows", "category": "General", "difficulty": "Medium"}, {"question": "A Yelp review is based out of how many stars?", "options": ["3", "4", "5", "6"], "answer": "5", "category": "General", "difficulty": "Medium"}, {"question": "About how big is Mars?", "options": ["Half as big as Earth", "The same size as Earth", "Twice the size of Earth", "Four times the size of Earth"], "answer": "Half as big as Earth", "category": "General", "difficulty": "Medium"}, {"question": "About how far is it around the Earth?", "options": ["4,500 miles", "12,000 miles", "24,500 miles", "30,500 miles"], "answer": "24,500 miles", "category": "General", "difficulty": "Medium"}, {"question": "About how fast is a knot?", "options": ["1.2 mph", "2.8 mph", "5.2 mph", "11.3 mph"], "answer": "1.2 mph", "category": "General", "difficulty": "Medium"}, {"question": "According to Greek mythology, who was forced to sacrifice their daughter Iphigenia to the goddess Artemis?", "options": ["Agamemnon", "Jason", "Hercules", "Aeschylus"], "answer": "Agamemnon", "category": "General", "difficulty": "Medium"}, {"question": "According to Hot Topic's 2007 annual report, nearly 40% of their revenue comes from what?", "options": ["Glow-in-the-dark posters", "Lava lamps", "Band t-shirts", "Dragon statues"], "answer": "Band t-shirts", "category": "General", "difficulty": "Medium"}, {"question": "According to IMDB, how many actors appear in the viral internet sensation Too Many Cooks?", "options": ["37", "47", "57", "67"], "answer": "67", "category": "General", "difficulty": "Medium"}, {"question": "According to IMDb, how tall is Danny DeVito?", "options": ["4'3\"", "4'6\"", "4'9\"", "5'"], "answer": "5'", "category": "General", "difficulty": "Medium"}, {"question": "According to IMDb, how tall is Jake Gyllenhaal?", "options": ["5'5\"", "5'7\"", "5'9\"", "5'11\""], "answer": "5'11\"", "category": "General", "difficulty": "Medium"}, {"question": "According to IMDB, what was the budget for the independent film The Room?", "options": ["$25,000", "$500,000", "$1,750,000", "$6,000,000"], "answer": "$6,000,000", "category": "General", "difficulty": "Medium"}, {"question": "According to legend, who fiddled while Rome burned?", "options": ["Brutus", "Caesar", "Nero", "Caligula"], "answer": "Nero", "category": "General", "difficulty": "Medium"}, {"question": "According to LL Cool J, what did his mama say?", "options": ["There'd be days like this", "To knock you out", "Turn off the lights", "To act like a gentleman"], "answer": "To knock you out", "category": "General", "difficulty": "Medium"}, {"question": "According to the children's singer Raffi, what sat on Jessica?", "options": ["A vampire", "A ghost", "An elephant", "A walrus"], "answer": "An elephant", "category": "General", "difficulty": "Medium"}, {"question": "According to the myth, why did Lady Godiva ride naked on horseback?", "options": ["To liberate women", "To show herself to God", "To lower taxes", "To divorce her husband"], "answer": "To lower taxes", "category": "General", "difficulty": "Medium"}, {"question": "According to the original rules for the card game Uno, how many points is a \"Skip\" card worth?", "options": ["5", "10", "15", "20"], "answer": "20", "category": "General", "difficulty": "Medium"}, {"question": "According to the Raffi song \"Willoughby Wallaby Woo\", which animal keeps crushing children?", "options": ["Bear", "Elephant", "Rhino", "Giraffe"], "answer": "Elephant", "category": "General", "difficulty": "Medium"}, {"question": "According to the site __cuteness.com__, what's the most popular cat name?", "options": ["Kitty", "Bella", "Angel", "Shelly"], "answer": "Bella", "category": "General", "difficulty": "Medium"}, {"question": "According to the U.S. Flag Code, how should you display the \"Stars and Stripes\" to call for help?", "options": ["Sideways", "From one corner", "Upside down", "At half mast"], "answer": "Upside down", "category": "General", "difficulty": "Medium"}, {"question": "According to their website, how do you pronounce LaCroix?", "options": ["La-CRUX", "La-CROW", "La-CROY", "La-CRAH"], "answer": "La-CROY", "category": "General", "difficulty": "Medium"}, {"question": "According to tradition, what do the winners of the Indianapolis 500 drink after winning the big race?", "options": ["Grape juice", "Milk", "Champagne", "Formaldehyde"], "answer": "Milk", "category": "General", "difficulty": "Medium"}, {"question": "Adventure Time takes place in which magical land?", "options": ["Terabithia", "Panem", "Ooo", "Finn"], "answer": "Ooo", "category": "General", "difficulty": "Medium"}, {"question": "After you watch the mysterious videotape from The Ring, how long do you have before you die?", "options": ["2 days", "5 days", "7 days", "10 days"], "answer": "7 days", "category": "General", "difficulty": "Medium"}, {"question": "Al Jazeera is broadcast from what country?", "options": ["Turkey", "Qatar", "Saudi Arabia", "Kuwait"], "answer": "Qatar", "category": "General", "difficulty": "Medium"}, {"question": "Alfred Nobel, founder of the Nobel Peace Prize, also invented what?", "options": ["Nerve gas", "Dynamite", "Napalm", "The machine gun"], "answer": "Dynamite", "category": "General", "difficulty": "Medium"}, {"question": "Alive is the movie about plane crash survivors who resort to cannibalism in which mountain range?", "options": ["The Alps", "The Rocky Mountains", "The Andes", "The Himalayas"], "answer": "The Andes", "category": "General", "difficulty": "Medium"}, {"question": "Along with yogurt, what's the other main ingredient in tzatziki?", "options": ["Chick pea", "Corn", "Cucumber", "Tomato"], "answer": "Cucumber", "category": "General", "difficulty": "Medium"}, {"question": "An oenophile is a connoisseur of what?", "options": ["Cars", "Cheese", "Soap", "Wine"], "answer": "Wine", "category": "General", "difficulty": "Medium"}, {"question": "Angel Falls, the world's tallest waterfall, is on what continent?", "options": ["North America", "Africa", "South America", "Australia"], "answer": "South America", "category": "General", "difficulty": "Medium"}, {"question": "Anthrocon is the world's largest convention for what?", "options": ["Porn stars", "Ghost hunters", "Exterminators", "\"Furry\" enthusiasts"], "answer": "\"Furry\" enthusiasts", "category": "General", "difficulty": "Medium"}, {"question": "Antonio Salieri was the rival of which classical composer?", "options": ["Mozart", "Beethoven", "Bach", "Schubert"], "answer": "Mozart", "category": "General", "difficulty": "Medium"}, {"question": "Approximately how long after death does rigor mortis usually set in?", "options": ["One hour", "Two hours", "Five hours", "Ten hours"], "answer": "Two hours", "category": "General", "difficulty": "Medium"}, {"question": "Approximately how many songs did the first iPod boast it could hold?", "options": ["100", "500", "1,000", "5,000"], "answer": "1,000", "category": "General", "difficulty": "Medium"}, {"question": "Approximately how much blood is in the human body?", "options": ["A half gallon", "A gallon and a half", "Three gallons", "Five gallons"], "answer": "A gallon and a half", "category": "General", "difficulty": "Medium"}, {"question": "Archduke Francis Ferdinand was assassinated while visiting what city?", "options": ["Moscow", "Sarajevo", "Budapest", "Reykjavik"], "answer": "Sarajevo", "category": "General", "difficulty": "Medium"}, {"question": "Around how long did the Spanish Inquisition last?", "options": ["25 years", "50 years", "75 years", "350 years"], "answer": "350 years", "category": "General", "difficulty": "Medium"}, {"question": "Around how many baby sea turtles survive to adulthood?", "options": ["1 in 10", "1 in 100", "1 in 1,000", "1 in 10,000"], "answer": "1 in 1,000", "category": "General", "difficulty": "Medium"}, {"question": "Around which temperature does steel start to melt?", "options": ["700 F", "1400 F", "2500 F", "3200 F"], "answer": "2500 F", "category": "General", "difficulty": "Medium"}, {"question": "Artist Cassius Marcellus Coolidge's painting A Friend in Need features...?", "options": ["Melting clocks", "An apple faced man", "A soup can", "Dogs playing poker"], "answer": "Dogs playing poker", "category": "General", "difficulty": "Medium"}, {"question": "Ash Ketchum is the main character on what cartoon?", "options": ["Star Wars: The Clone Wars", "Pok\u00e9mon", "Dragon Ball Z", "Yu-Gi-Oh"], "answer": "Pok\u00e9mon", "category": "General", "difficulty": "Medium"}, {"question": "Assuming someone walks at a constant speed of 3.1 mph, how long would it take them to walk around the Earth?", "options": ["98 days", "293 days", "345 days", "456 days"], "answer": "345 days", "category": "General", "difficulty": "Medium"}, {"question": "Astigmatism is the uneven curvature of what part of the eye?", "options": ["Optic nerve", "Pupil", "Cornea", "Iris"], "answer": "Cornea", "category": "General", "difficulty": "Medium"}, {"question": "At what age does a girl celebrate her Quincea\u00f1era?", "options": ["13", "15", "16", "18"], "answer": "15", "category": "General", "difficulty": "Medium"}, {"question": "At what point do you leave Earth's atmosphere and enter outer space?", "options": ["About 30 miles up", "About 60 miles up", "About 90 miles up", "About 120 miles up"], "answer": "About 60 miles up", "category": "General", "difficulty": "Medium"}, {"question": "B\u00e1nh m\u00ec is what type of Vietnamese cuisine?", "options": ["Cookie", "Noodle dish", "Soup", "Sandwich"], "answer": "Sandwich", "category": "General", "difficulty": "Medium"}, {"question": "Because it's NOT a virus, which of these ailments is the only one that can be treated with an antibiotic?", "options": ["Common cold", "Chickenpox", "Influenza", "Syphilis"], "answer": "Syphilis", "category": "General", "difficulty": "Medium"}, {"question": "Before George Clooney earned a starring role on TV's ER, he once had a role on what short lived series?", "options": ["E/R", "E.R.", "E-R", "E:R"], "answer": "E/R", "category": "General", "difficulty": "Medium"}, {"question": "Behind hydrogen, what is the most abundant element in the universe?", "options": ["Helium", "Nitrogen", "Oxygen", "Carbon"], "answer": "Helium", "category": "General", "difficulty": "Medium"}, {"question": "Beluga caviar comes from what type of fish?", "options": ["Salmon", "Marlin", "Flounder", "Sturgeon"], "answer": "Sturgeon", "category": "General", "difficulty": "Medium"}, {"question": "Betelgeuse is a star in what constellation?", "options": ["The Big Dipper", "Taurus", "The Little Dipper", "Orion"], "answer": "Orion", "category": "General", "difficulty": "Medium"}, {"question": "Beware the Ides of March, which is when exactly?", "options": ["March 1st", "March 15th", "March 22nd", "March 30th"], "answer": "March 15th", "category": "General", "difficulty": "Medium"}, {"question": "Bil Keane is the creator of which comic strip?", "options": ["Mother Goose and Grimm", "Family Circus", "Beetle Bailey", "Hagar the Horrible"], "answer": "Family Circus", "category": "General", "difficulty": "Medium"}, {"question": "Blanka from Street Fighter has what color hair?", "options": ["Orange", "Green", "Yellow", "Red"], "answer": "Orange", "category": "General", "difficulty": "Medium"}, {"question": "Bleeker Street is part of what famous neighborhood?", "options": ["The West End", "Beverly Hills", "Greenwich Village", "The French Quarter"], "answer": "Greenwich Village", "category": "General", "difficulty": "Medium"}, {"question": "Bob Dylan shocked the world by playing an electric set at which music festival?", "options": ["Cornstock Folk Festival", "Blue Sky Folk Festival", "Newport Folk Festival", "New England Folk Festival"], "answer": "Newport Folk Festival", "category": "General", "difficulty": "Medium"}, {"question": "British comedian Steve Coogan has been portraying which character for decades?", "options": ["Mr. Bean", "David Brent", "Alan Partridge", "Tim Bisley"], "answer": "Alan Partridge", "category": "General", "difficulty": "Medium"}, {"question": "By land mass, what is the largest country in the world?", "options": ["Canada", "China", "India", "Russia"], "answer": "Russia", "category": "General", "difficulty": "Medium"}, {"question": "Cancun! Where in Mexico is it?", "options": ["Southeast", "Northeast", "Northwest", "Southwest"], "answer": "Southeast", "category": "General", "difficulty": "Medium"}, {"question": "Cardigan and Pembroke are variations of what adorable dog breed?", "options": ["Corgi", "Pug", "Yorkshire Terrier", "Pomeranian"], "answer": "Corgi", "category": "General", "difficulty": "Medium"}, {"question": "Casablanca is in what country?", "options": ["Algeria", "Morocco", "Libya", "Egypt"], "answer": "Morocco", "category": "General", "difficulty": "Medium"}, {"question": "Catherine the Great was the empress of Russia during which century?", "options": ["17th century", "18th century", "19th century", "20th century"], "answer": "18th century", "category": "General", "difficulty": "Medium"}, {"question": "Chris Crocker became an internet sensation in 2007 when he pleaded for people to leave which celebrity alone?", "options": ["Britney Spears", "Avril Lavigne", "Nelly Furtado", "Kim Kardashian"], "answer": "Britney Spears", "category": "General", "difficulty": "Medium"}, {"question": "Chris Kimball founded which cooking magazine?", "options": ["Bon Appetit", "Cooking Light", "Southern Living", "Cook's Illustrated"], "answer": "Cook's Illustrated", "category": "General", "difficulty": "Medium"}, {"question": "Colin Firth depicted which British ruler in The King's Speech?", "options": ["King Edward V", "King George VI", "King Richard III", "King James II"], "answer": "King George VI", "category": "General", "difficulty": "Medium"}, {"question": "Corona, marrow and mung are all types of what?", "options": ["Beans", "Beers", "Bones", "Bee species"], "answer": "Beans", "category": "General", "difficulty": "Medium"}, {"question": "David Duchovny and Tea Leoni have a child with what unusual name?", "options": ["Coco", "Apple", "Pilot Inspektor", "Kyd"], "answer": "Kyd", "category": "General", "difficulty": "Medium"}, {"question": "David Mitchell and Robert Webb are the stars in which British sitcom?", "options": ["Peep Show", "The Mighty Boosh", "The IT Crowd", "Spaced"], "answer": "Peep Show", "category": "General", "difficulty": "Medium"}, {"question": "Del Close was the guru of what artform?", "options": ["Improv comedy", "Breakdancing", "Jazz fusion", "Miming"], "answer": "Improv comedy", "category": "General", "difficulty": "Medium"}, {"question": "Dictator Mummar Gaddafi's compound included a scrapbook that contained a bunch of pictures of whom?", "options": ["Conservative pundit Ann Coulter", "Secretary of State Condoleeza Rice", "Alaska Governor Sarah Palin", "View host Starr Jones"], "answer": "Secretary of State Condoleeza Rice", "category": "General", "difficulty": "Medium"}, {"question": "Do you know how many calories there are in a Starbucks' Venti Caramel Frappuccino?!", "options": ["310", "510", "710", "910"], "answer": "510", "category": "General", "difficulty": "Medium"}, {"question": "Do you know the way to San Jose?", "options": ["It's 100 miles south of Los Angeles", "It's 50 miles west of Phoenix", "It's 60 miles southwest of San Francisco", "It's 100 miles northwest of San Diego"], "answer": "It's 60 miles southwest of San Francisco", "category": "General", "difficulty": "Medium"}, {"question": "Don't Look Back is a documentary about which musician?", "options": ["Tom Waits", "Neil Young", "Mick Jagger", "Bob Dylan"], "answer": "Bob Dylan", "category": "General", "difficulty": "Medium"}, {"question": "Dumb Starbucks was the brainchild of which comedian?", "options": ["Ashton Kutcher", "Sacha Baron Cohen", "Nathan Fielder", "Tom Green"], "answer": "Nathan Fielder", "category": "General", "difficulty": "Medium"}, {"question": "During which war was Florence Nightingale saving lives?", "options": ["World War I", "The War of 1812", "The Korean War", "The Crimean War"], "answer": "The Crimean War", "category": "General", "difficulty": "Medium"}, {"question": "Easter Island is located off which country?", "options": ["Brazil", "Chile", "Nigeria", "Tanzania"], "answer": "Chile", "category": "General", "difficulty": "Medium"}, {"question": "Edvard Munch painted which work of art?", "options": ["Massacre of the Innocents", "Triumph of Death", "The Scream", "Dogs Playing Poker"], "answer": "The Scream", "category": "General", "difficulty": "Medium"}, {"question": "Fat Tuesday is always how many days before Easter?", "options": ["17", "23", "38", "47"], "answer": "47", "category": "General", "difficulty": "Medium"}, {"question": "Finish the lyrics from the theme song to America's Funniest Home Videos. \"We've got laughs from coast to coast\"/_______", "options": ["\"For you at home\"", "\"So sit back and relax\"", "\"For the whole family\"", "\"To make you smile\""], "answer": "\"To make you smile\"", "category": "General", "difficulty": "Medium"}, {"question": "Fitness guru Jim Fixx died while...?", "options": ["Jogging", "Swimming", "Eating a salad", "Having sex"], "answer": "Jogging", "category": "General", "difficulty": "Medium"}, {"question": "Following his death in 1822, Frankenstein author Mary Shelley carried around her dead husband's...?", "options": ["Head", "Hand", "Heart", "Left eye"], "answer": "Heart", "category": "General", "difficulty": "Medium"}, {"question": "Former Microsoft CEO Steve Ballmer purchased which NBA team in 2014?", "options": ["L.A. Clippers", "New York Knicks", "Oklahoma Thunder", "Dallas Mavericks"], "answer": "L.A. Clippers", "category": "General", "difficulty": "Medium"}, {"question": "Ginger is the name of Barbie's...?", "options": ["Dog", "Niece", "Boss", "Maid"], "answer": "Dog", "category": "General", "difficulty": "Medium"}, {"question": "Good Morning, Miss Bliss became what 90's teen show?", "options": ["Saved By The Bell", "Boy Meets World", "Dawson's Creek", "Clarissa Explains It All"], "answer": "Saved By The Bell", "category": "General", "difficulty": "Medium"}, {"question": "Gregor Mendel is known for his genetic experiments with what life form?", "options": ["Rose bushes", "Canaries", "Bed bugs", "Pea plants"], "answer": "Pea plants", "category": "General", "difficulty": "Medium"}, {"question": "Guy Fawkes was involved in a 1605 plot to assassinate which English ruler?", "options": ["King James I", "King Henry II", "King John", "King George II"], "answer": "King James I", "category": "General", "difficulty": "Medium"}, {"question": "Hank Aaron hit his 755th and final home run while with what team?", "options": ["New York Mets", "Milwaukee Brewers", "Atlanta Braves", "San Francisco Giants"], "answer": "Milwaukee Brewers", "category": "General", "difficulty": "Medium"}, {"question": "High School Musical came out in what year?!", "options": ["2002", "2004", "2006", "2008"], "answer": "2006", "category": "General", "difficulty": "Medium"}, {"question": "Hominy is a type of what?", "options": ["Onion", "Flour", "Corn", "Bean"], "answer": "Corn", "category": "General", "difficulty": "Medium"}, {"question": "Honshu Island is the largest island of what nation?", "options": ["Japan", "Madagascar", "The Philippines", "China"], "answer": "Japan", "category": "General", "difficulty": "Medium"}, {"question": "How did Bruce Willis' character die in The Sixth Sense?", "options": ["Shot", "Struck by car", "Stabbed", "Strangled"], "answer": "Shot", "category": "General", "difficulty": "Medium"}, {"question": "How did comedy musician \"Weird Al\" Yankovic parody Miley Cyrus' \"Party in the USA\" on his Apocalypse album?", "options": ["\"Party in the AAA\"", "\"Party in the PTA\"", "\"Party in the NRA\"", "\"Party in the CIA\""], "answer": "\"Party in the CIA\"", "category": "General", "difficulty": "Medium"}, {"question": "How did John Travolta pronounce Idina Menzel's name during the 2014 Oscars?", "options": ["Adele Dazeem", "Nadia Dalzoo", "Doreen Mensa", "India Mazool"], "answer": "Adele Dazeem", "category": "General", "difficulty": "Medium"}, {"question": "How do I let someone know I'm interested on Tinder?", "options": ["Swipe left", "Swipe right", "Swipe down", "Double tap"], "answer": "Swipe right", "category": "General", "difficulty": "Medium"}, {"question": "How do you make gruel?", "options": ["Boil cabbage", "Boil carrots", "Boil oats", "Boil beets"], "answer": "Boil oats", "category": "General", "difficulty": "Medium"}, {"question": "How do you spell \"RIP\" using letters from the Military Phonetic Alphabet?", "options": ["Robert, Indigo, Peace", "Romeo, India, Papa", "Railroad, Indiana, Port", "Raleigh, Insulin, Puppy"], "answer": "Romeo, India, Papa", "category": "General", "difficulty": "Medium"}, {"question": "How do you spell Shia's last name?", "options": ["LaBouef", "LaBeouf", "LaBuffe", "LaBouf"], "answer": "LaBeouf", "category": "General", "difficulty": "Medium"}, {"question": "How do you spell that song from Mary Poppins?", "options": ["Supercalifragilistteexpialidocious", "Supercalifragilistfiexpialidocious", "Supercalifragilisticexpialidocious", "Supercalifragilistdiexpialidocious"], "answer": "Supercalifragilisticexpialidocious", "category": "General", "difficulty": "Medium"}, {"question": "How does Funyuns describe itself on its package?", "options": ["\"Onion ring snacks\"", "\"Onion ring puffs\"", "\"Puffed onion rings\"", "\"Onion flavored rings\""], "answer": "\"Onion flavored rings\"", "category": "General", "difficulty": "Medium"}, {"question": "How does NBC spell out the signature sound from Law & Order in its closed captioning?", "options": ["\"Doink doink\"", "\"Ching ching\"", "\"Chung chung\"", "\"Thunk thunk\""], "answer": "\"Ching ching\"", "category": "General", "difficulty": "Medium"}, {"question": "How does The Twilight Zone episode \"Time Enough at Last\" end?", "options": ["He steps on his glasses", "The magic stopwatch breaks", "The astronauts are really on Earth", "It's really a cookbook"], "answer": "He steps on his glasses", "category": "General", "difficulty": "Medium"}, {"question": "How far do the horses run at the Kentucky Derby?", "options": ["Two miles", "One and one quarter mile", "One and one half mile", "One and three quarter miles"], "answer": "One and one half mile", "category": "General", "difficulty": "Medium"}, {"question": "How fast is the speed of sound?", "options": ["768 mph or 1,236 kmh", "1,521 mph or 2,448 kmh", "2,901mph or 4,669kmh", "5,107mph or 8,219kmh"], "answer": "768 mph or 1,236 kmh", "category": "General", "difficulty": "Medium"}, {"question": "How long did Rip Van Winkle sleep?", "options": ["20 years", "40 years", "60 years", "80 years"], "answer": "20 years", "category": "General", "difficulty": "Medium"}, {"question": "How long did the Ottoman Empire last?", "options": ["142 years", "286 years", "392 years", "624 years"], "answer": "624 years", "category": "General", "difficulty": "Medium"}, {"question": "How long does it take sunlight to reach Earth?", "options": ["About 8 minutes", "About 12 minutes", "About 16 minutes", "About 25 minutes"], "answer": "About 8 minutes", "category": "General", "difficulty": "Medium"}, {"question": "How long is a fortnight?", "options": ["2 days", "1 week", "2 weeks", "1 month"], "answer": "2 weeks", "category": "General", "difficulty": "Medium"}, {"question": "How long is a furlong?", "options": ["One eighth of a mile", "One fourth of a mile", "One half of a mile", "A mile"], "answer": "One eighth of a mile", "category": "General", "difficulty": "Medium"}, {"question": "How long is a routing number on a check?", "options": ["Five digits", "Seven digits", "Nine digits", "Eleven digits"], "answer": "Nine digits", "category": "General", "difficulty": "Medium"}, {"question": "How long is a year on Mars?", "options": ["89 Earth days", "201 Earth days", "432 Earth days", "687 Earth days"], "answer": "687 Earth days", "category": "General", "difficulty": "Medium"}, {"question": "How long is an NHL rink?", "options": ["100 feet", "200 feet", "250 feet", "300 feet"], "answer": "200 feet", "category": "General", "difficulty": "Medium"}, {"question": "How long is Chipmunks 2: The Squeakquel?", "options": ["121 minutes", "96 minutes", "88 minutes", "104 minutes"], "answer": "88 minutes", "category": "General", "difficulty": "Medium"}, {"question": "How long is the Appalachian Trail?", "options": ["600 miles", "1,200 miles", "2,200 miles", "4,400 miles"], "answer": "2,200 miles", "category": "General", "difficulty": "Medium"}, {"question": "How long of a gap was there between the release of Mad Max: Beyond Thunderdome and Mad Max: Fury Road?", "options": ["15 years", "20 years", "25 years", "30 years"], "answer": "30 years", "category": "General", "difficulty": "Medium"}, {"question": "How long should you boil a 1 lb. lobster?", "options": ["5-7 minutes", "12-15 minutes", "19-22 minutes", "25-30 minutes"], "answer": "12-15 minutes", "category": "General", "difficulty": "Medium"}, {"question": "How long was Benedict XVI's tenure as pope?", "options": ["IV years", "VIII years", "X years", "XII years"], "answer": "VIII years", "category": "General", "difficulty": "Medium"}, {"question": "How long was Juliet's coma supposed to last in Romeo and Juliet?", "options": ["Two hours", "Two and twenty hours", "Two and forty hours", "Two and sixty hours"], "answer": "Two and forty hours", "category": "General", "difficulty": "Medium"}, {"question": "How many actors portrayed the Doctor in Doctor Who before David Tennant?", "options": ["3", "5", "9", "13"], "answer": "9", "category": "General", "difficulty": "Medium"}, {"question": "How many arms and legs does Leonardo Da Vinci's Vitruvian Man have?", "options": ["Six", "Eight", "Ten", "Twelve"], "answer": "Eight", "category": "General", "difficulty": "Medium"}, {"question": "How many blocks come in a box of Jenga?", "options": ["24", "34", "44", "54"], "answer": "54", "category": "General", "difficulty": "Medium"}, {"question": "How many bones are in your body?", "options": ["206", "216", "226", "236"], "answer": "206", "category": "General", "difficulty": "Medium"}, {"question": "How many bowling pins are knocked down in a perfect game?", "options": ["90", "100", "120", "140"], "answer": "120", "category": "General", "difficulty": "Medium"}, {"question": "How many bytes are in a gigabyte?", "options": ["1 thousand", "1 million", "1 billion", "1 trillion"], "answer": "1 billion", "category": "General", "difficulty": "Medium"}, {"question": "How many cards do you need to play Euchre?", "options": ["18", "24", "28", "52"], "answer": "24", "category": "General", "difficulty": "Medium"}, {"question": "How many cars are needed for the route from Seattle to Portland to San Francisco to L.A. in the board game Ticket to Ride?", "options": ["9", "10", "11", "12"], "answer": "9", "category": "General", "difficulty": "Medium"}, {"question": "How many chakras are there?", "options": ["3", "5", "7", "9"], "answer": "7", "category": "General", "difficulty": "Medium"}, {"question": "How many characters did Eddie Murphy portray in The Nutty Professor?", "options": ["3", "5", "7", "9"], "answer": "7", "category": "General", "difficulty": "Medium"}, {"question": "How many circles of Hell are in The Inferno?", "options": ["7", "9", "11", "13"], "answer": "9", "category": "General", "difficulty": "Medium"}, {"question": "How many clocks are there in Dali's famous painting The Persistence of Memory?", "options": ["2", "4", "6", "8"], "answer": "4", "category": "General", "difficulty": "Medium"}, {"question": "How many consecutive games of Jeopardy! did Ken Jennings win in 2004?", "options": ["54", "74", "94", "114"], "answer": "74", "category": "General", "difficulty": "Medium"}, {"question": "How many days are in the months March, April and May combined?", "options": ["90", "91", "92", "93"], "answer": "92", "category": "General", "difficulty": "Medium"}, {"question": "How many different languages are there on the Rosetta Stone?", "options": ["2", "3", "4", "5"], "answer": "3", "category": "General", "difficulty": "Medium"}, {"question": "How many ears are on a praying mantis?", "options": ["None", "One", "Two", "Three"], "answer": "One", "category": "General", "difficulty": "Medium"}, {"question": "How many faces does a dodecahedron have?", "options": ["8", "10", "12", "20"], "answer": "12", "category": "General", "difficulty": "Medium"}, {"question": "How many fingers am I holding up right now?", "options": ["4", "7", "9", "11"], "answer": "11", "category": "General", "difficulty": "Medium"}, {"question": "How many time zones does Russia have?", "options": ["3", "6", "9", "12"], "answer": "9", "category": "General", "difficulty": "Medium"}, {"question": "How many gold medals did Michael Phelps win in the 2008 Summer Olympics?", "options": ["4", "6", "8", "10"], "answer": "8", "category": "General", "difficulty": "Medium"}, {"question": "How many golf clubs are professional golfers allowed to have in their bag?", "options": ["10", "14", "16", "20"], "answer": "14", "category": "General", "difficulty": "Medium"}, {"question": "How many incendiary felines are in a standard deck of the card game Exploding Kittens?", "options": ["3", "4", "5", "6"], "answer": "4", "category": "General", "difficulty": "Medium"}, {"question": "How many inches of floss should you floss with, according to the American Dental Hygienists' Association?", "options": ["8 inches", "14 inches", "18 inches", "21 inches"], "answer": "18 inches", "category": "General", "difficulty": "Medium"}, {"question": "How many late-night diner customers are there in Edward Hopper's painting Nighthawks?", "options": ["1", "2", "3", "4"], "answer": "3", "category": "General", "difficulty": "Medium"}, {"question": "How many marbles are there in a game of Hungry Hungry Hippos?", "options": ["10", "15", "20", "25"], "answer": "20", "category": "General", "difficulty": "Medium"}, {"question": "How many narrators does The Sound and the Fury have?", "options": ["1", "2", "3", "4"], "answer": "4", "category": "General", "difficulty": "Medium"}, {"question": "How many of the 20 different answers that you get from the original Magic 8-Ball are positive?", "options": ["5", "10", "15", "20"], "answer": "10", "category": "General", "difficulty": "Medium"}, {"question": "How many ounces are in a Big Gulp?", "options": ["16", "24", "32", "44"], "answer": "32", "category": "General", "difficulty": "Medium"}, {"question": "How many ounces of liquid can the average human bladder hold?", "options": ["5 ounces", "10 ounces", "20 ounces", "30 ounces"], "answer": "20 ounces", "category": "General", "difficulty": "Medium"}, {"question": "How many people are on a curling team?", "options": ["3", "4", "5", "6"], "answer": "4", "category": "General", "difficulty": "Medium"}, {"question": "How many players does Cranium recommend?", "options": ["2-6", "3-8", "4-10", "4-16"], "answer": "4-16", "category": "General", "difficulty": "Medium"}, {"question": "How many quarts are in a gallon?", "options": ["2", "4", "6", "8"], "answer": "4", "category": "General", "difficulty": "Medium"}, {"question": "How many quarts can the SCR300SS Crock-Pot model hold?", "options": ["1", "3", "6", "8"], "answer": "3", "category": "General", "difficulty": "Medium"}, {"question": "How many spikes does the Statue of Liberty have on her crown?", "options": ["Seven", "Eight", "Nine", "Ten"], "answer": "Seven", "category": "General", "difficulty": "Medium"}, {"question": "How many squares are on a traditional Sudoku puzzle?", "options": ["64", "72", "81", "100"], "answer": "81", "category": "General", "difficulty": "Medium"}, {"question": "How many stages are there in the Tour de France?", "options": ["7", "14", "21", "28"], "answer": "21", "category": "General", "difficulty": "Medium"}, {"question": "How many stars make up the Big Dipper?", "options": ["5", "6", "7", "8"], "answer": "7", "category": "General", "difficulty": "Medium"}, {"question": "How many syllables are in a haiku?", "options": ["12", "17", "24", "32"], "answer": "17", "category": "General", "difficulty": "Medium"}, {"question": "How many teaspoons are in a tablespoon?", "options": ["2", "3", "4", "5"], "answer": "3", "category": "General", "difficulty": "Medium"}, {"question": "How many teeth are adult humans supposed to have?", "options": ["32", "34", "36", "38"], "answer": "32", "category": "General", "difficulty": "Medium"}, {"question": "How many times does Bruno Mars say he's \"too hot\" (hot damn) in the song \"Uptown Funk\"?", "options": ["8", "14", "23", "36"], "answer": "8", "category": "General", "difficulty": "Medium"}, {"question": "How many times does the phrase \"Let it go\" appear in the song \"Let It Go\"?", "options": ["6", "12", "18", "24"], "answer": "12", "category": "General", "difficulty": "Medium"}, {"question": "How many times during Vanilla Ice's \"Ninja Rap\" does he say \"Go ninja, go ninja, go!\"?", "options": ["16", "24", "28", "32"], "answer": "16", "category": "General", "difficulty": "Medium"}, {"question": "How many total pieces are there in a Connect Four game?", "options": ["32", "42", "52", "62"], "answer": "42", "category": "General", "difficulty": "Medium"}, {"question": "How many waterfalls make up Niagara Falls?", "options": ["1", "2", "3", "4"], "answer": "3", "category": "General", "difficulty": "Medium"}];
 
         // Rank definitions
         const ranks = [
@@ -489,6 +741,10 @@
         let dailyQuestions = [];
         let answerResults = [];
         let previousRank = null;
+        let selectedPowerUp = 'none';
+        let shieldUsed = false;
+        let revealUsed = false;
+        let pointsMultiplier = 1;
 
         function getRank(totalScore) {
             for (let i = ranks.length - 1; i >= 0; i--) {
@@ -542,7 +798,6 @@
             }
         }
 
-        // Get quiz number
         function getQuizNumber() {
             const start = new Date('2026-01-01');
             const today = new Date();
@@ -550,39 +805,81 @@
             return Math.floor(diff / (1000 * 60 * 60 * 24)) + 1;
         }
 
-        // Seeded random
         function seededRandom(seed) {
             let x = Math.sin(seed) * 10000;
             return x - Math.floor(x);
         }
 
-        // Generate daily questions
+        function getQuestionHistory() {
+            const history = localStorage.getItem('popQuizQuestionHistory');
+            return history ? JSON.parse(history) : [];
+        }
+
+        function saveQuestionHistory(questionIds) {
+            const history = getQuestionHistory();
+            const today = new Date().toISOString().split('T')[0];
+            
+            // Remove today's entry if exists
+            const filtered = history.filter(h => h.date !== today);
+            
+            // Add today's questions
+            filtered.push({ date: today, questions: questionIds });
+            
+            // Keep only last 30 days
+            const recent = filtered.slice(-30);
+            
+            localStorage.setItem('popQuizQuestionHistory', JSON.stringify(recent));
+        }
+
         function getDailyQuestions() {
             const quizNum = getQuizNumber();
             const seed = quizNum;
-            const shuffled = [...questionBank];
             
-            for (let i = shuffled.length - 1; i > 0; i--) {
-                const j = Math.floor(seededRandom(seed + i) * (i + 1));
-                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            // Get question history
+            const history = getQuestionHistory();
+            const askedQuestionIds = history.flatMap(h => h.questions);
+            
+            // Find unasked questions
+            const unaskedQuestions = questionBank.filter((q, idx) => !askedQuestionIds.includes(idx));
+            
+            let selectedQuestions;
+            
+            // If we have enough unasked questions, use those
+            if (unaskedQuestions.length >= 10) {
+                // Shuffle unasked questions with seed
+                const shuffled = [...unaskedQuestions];
+                for (let i = shuffled.length - 1; i > 0; i--) {
+                    const j = Math.floor(seededRandom(seed + i) * (i + 1));
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                }
+                selectedQuestions = shuffled.slice(0, 10);
+            } else {
+                // Reset history and use all questions
+                const shuffled = [...questionBank];
+                for (let i = shuffled.length - 1; i > 0; i--) {
+                    const j = Math.floor(seededRandom(seed + i) * (i + 1));
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                }
+                selectedQuestions = shuffled.slice(0, 10);
             }
             
-            return shuffled.slice(0, 10);
+            // Save question IDs to history
+            const selectedIds = selectedQuestions.map(q => questionBank.indexOf(q));
+            saveQuestionHistory(selectedIds);
+            
+            return selectedQuestions;
         }
 
-        // Check if played today
         function hasPlayedToday() {
             const lastPlayed = localStorage.getItem('popQuizLastPlayed');
             const currentQuiz = getQuizNumber();
             return lastPlayed && parseInt(lastPlayed) === currentQuiz;
         }
 
-        // Mark as played
         function markAsPlayed() {
             localStorage.setItem('popQuizLastPlayed', getQuizNumber().toString());
         }
 
-        // Load stats
         function loadStats() {
             const stats = localStorage.getItem('popQuizStats');
             if (!stats) {
@@ -598,12 +895,22 @@
             return JSON.parse(stats);
         }
 
-        // Save stats
         function saveStats(stats) {
             localStorage.setItem('popQuizStats', JSON.stringify(stats));
         }
 
-        // Update stats
+        function loadPowerUps() {
+            const powerups = localStorage.getItem('popQuizPowerUps');
+            if (!powerups) {
+                return { shield: 1, double: 1, reveal: 1 };
+            }
+            return JSON.parse(powerups);
+        }
+
+        function savePowerUps(powerups) {
+            localStorage.setItem('popQuizPowerUps', JSON.stringify(powerups));
+        }
+
         function updateStats(finalScore, correct) {
             const stats = loadStats();
             previousRank = getRank(stats.totalScore);
@@ -620,47 +927,17 @@
             }
             saveStats(stats);
             
+            // Check for rank up and refresh power-ups
+            const newRank = getRank(stats.totalScore);
+            if (previousRank && newRank.name !== previousRank.name) {
+                const powerups = { shield: 1, double: 1, reveal: 1 };
+                savePowerUps(powerups);
+            }
+            
             return stats;
         }
 
-        // Show all-time stats
-        function showAllTimeStats() {
-            const stats = loadStats();
-            document.getElementById('totalGames').textContent = stats.totalGames;
-            document.getElementById('totalScore').textContent = stats.totalScore.toLocaleString();
-            document.getElementById('bestScore').textContent = stats.bestScore.toLocaleString();
-            const avgScore = stats.totalGames > 0 ? Math.round(stats.totalScore / stats.totalGames) : 0;
-            document.getElementById('avgScore').textContent = avgScore.toLocaleString();
-            document.getElementById('totalCorrect').textContent = stats.totalCorrect;
-            document.getElementById('totalQuestions').textContent = stats.totalQuestions;
-            const overallAcc = stats.totalQuestions > 0 ? Math.round((stats.totalCorrect / stats.totalQuestions) * 100) : 0;
-            document.getElementById('overallAccuracy').textContent = overallAcc;
-            document.getElementById('perfectGames').textContent = stats.perfectGames;
-
-            renderRankSection('statsRankSection', stats.totalScore);
-
-            hideAllScreens();
-            document.getElementById('statsScreen').classList.remove('hidden');
-        }
-
-        function backToStart() {
-            hideAllScreens();
-            if (hasPlayedToday()) {
-                document.getElementById('alreadyPlayedScreen').classList.remove('hidden');
-            } else {
-                document.getElementById('startScreen').classList.remove('hidden');
-            }
-        }
-
-        function hideAllScreens() {
-            document.getElementById('startScreen').classList.add('hidden');
-            document.getElementById('alreadyPlayedScreen').classList.add('hidden');
-            document.getElementById('quizScreen').classList.add('hidden');
-            document.getElementById('endScreen').classList.add('hidden');
-            document.getElementById('statsScreen').classList.add('hidden');
-        }
-
-        function startQuiz() {
+        function showPowerUpSelection() {
             if (hasPlayedToday()) {
                 hideAllScreens();
                 document.getElementById('nextQuizNumber').textContent = getQuizNumber() + 1;
@@ -668,16 +945,66 @@
                 return;
             }
 
+            const powerups = loadPowerUps();
+            
+            // Update UI
+            document.getElementById('shieldStatus').textContent = powerups.shield > 0 ? '1 available' : 'Not available';
+            document.getElementById('shieldStatus').className = powerups.shield > 0 ? 'powerup-status' : 'powerup-status unavailable';
+            document.getElementById('shieldButton').disabled = powerups.shield === 0;
+            
+            document.getElementById('doubleStatus').textContent = powerups.double > 0 ? '1 available' : 'Not available';
+            document.getElementById('doubleStatus').className = powerups.double > 0 ? 'powerup-status' : 'powerup-status unavailable';
+            document.getElementById('doubleButton').disabled = powerups.double === 0;
+            
+            document.getElementById('revealStatus').textContent = powerups.reveal > 0 ? '1 available' : 'Not available';
+            document.getElementById('revealStatus').className = powerups.reveal > 0 ? 'powerup-status' : 'powerup-status unavailable';
+            document.getElementById('revealButton').disabled = powerups.reveal === 0;
+            
+            hideAllScreens();
+            document.getElementById('powerupScreen').classList.remove('hidden');
+        }
+
+        function selectPowerUp(type) {
+            selectedPowerUp = type;
+            
+            if (type !== 'none') {
+                const powerups = loadPowerUps();
+                if (powerups[type] > 0) {
+                    powerups[type]--;
+                    savePowerUps(powerups);
+                }
+            }
+            
+            startQuiz();
+        }
+
+        function startQuiz() {
             currentQuestionIndex = 0;
             score = 0;
             multiplier = 1;
             peakMultiplier = 1;
             correctAnswers = 0;
             answerResults = [];
+            shieldUsed = false;
+            revealUsed = false;
+            pointsMultiplier = (selectedPowerUp === 'double') ? 2 : 1;
             dailyQuestions = getDailyQuestions();
 
             hideAllScreens();
             document.getElementById('quizScreen').classList.remove('hidden');
+            
+            // Show power-up badge if active
+            if (selectedPowerUp === 'double') {
+                const badge = document.getElementById('powerupBadge');
+                badge.className = 'powerup-active-badge';
+                badge.textContent = '⚡ 2X POINTS ACTIVE';
+                badge.classList.remove('hidden');
+            }
+            
+            // Show reveal button if selected
+            if (selectedPowerUp === 'reveal') {
+                document.getElementById('revealAnswerButton').classList.remove('hidden');
+            }
             
             showQuestion();
         }
@@ -735,7 +1062,26 @@
             }
         }
 
-        function selectAnswer(selected) {
+        function useRevealPowerUp() {
+            if (revealUsed) return;
+            
+            revealUsed = true;
+            document.getElementById('revealAnswerButton').classList.add('hidden');
+            
+            const question = dailyQuestions[currentQuestionIndex];
+            const buttons = document.querySelectorAll('.option-button');
+            
+            buttons.forEach(button => {
+                if (button.textContent === question.answer) {
+                    button.classList.add('revealed');
+                    setTimeout(() => {
+                        selectAnswer(question.answer, true);
+                    }, 1500);
+                }
+            });
+        }
+
+        function selectAnswer(selected, fromReveal = false) {
             clearInterval(timer);
             
             const question = dailyQuestions[currentQuestionIndex];
@@ -746,20 +1092,29 @@
                 button.disabled = true;
                 if (button.textContent === question.answer) {
                     button.classList.add('correct');
-                } else if (button.textContent === selected) {
+                } else if (button.textContent === selected && !fromReveal) {
                     button.classList.add('wrong');
                 }
             });
             
             if (correct) {
                 correctAnswers++;
-                const points = 100 * multiplier;
+                const points = 100 * multiplier * pointsMultiplier;
                 score += points;
-                answerResults.push('✅');
+                
+                if (fromReveal) {
+                    answerResults.push('💡');
+                } else {
+                    answerResults.push('✅');
+                }
                 
                 const feedback = document.getElementById('feedback');
                 feedback.className = 'feedback correct';
-                feedback.textContent = `✅ CORRECT! +${points.toLocaleString()} points (${multiplier}x multiplier)`;
+                if (fromReveal) {
+                    feedback.textContent = `💡 Answer Revealed! +${points.toLocaleString()} points`;
+                } else {
+                    feedback.textContent = `✅ CORRECT! +${points.toLocaleString()} points (${multiplier}x${pointsMultiplier > 1 ? ' × 2x boost' : ''})`;
+                }
                 feedback.classList.remove('hidden');
                 
                 multiplier++;
@@ -771,12 +1126,19 @@
                 
                 const feedback = document.getElementById('feedback');
                 feedback.className = 'feedback wrong';
-                feedback.textContent = selected ? 
-                    `❌ WRONG. Multiplier reset. Correct answer: ${question.answer}` :
-                    `⏰ TIME'S UP! Correct answer: ${question.answer}`;
-                feedback.classList.remove('hidden');
                 
-                multiplier = 1;
+                // Check for shield
+                if (selectedPowerUp === 'shield' && !shieldUsed) {
+                    shieldUsed = true;
+                    feedback.textContent = `🛡️ Shield Protected Your Multiplier! Correct answer: ${question.answer}`;
+                } else {
+                    feedback.textContent = selected ? 
+                        `❌ WRONG. Multiplier reset. Correct answer: ${question.answer}` :
+                        `⏰ TIME'S UP! Correct answer: ${question.answer}`;
+                    multiplier = 1;
+                }
+                
+                feedback.classList.remove('hidden');
             }
             
             document.getElementById('currentScore').textContent = score.toLocaleString();
@@ -804,6 +1166,17 @@
             const accuracy = Math.round((correctAnswers / 10) * 100);
             document.getElementById('accuracy').textContent = accuracy;
             
+            // Show power-up used
+            if (selectedPowerUp !== 'none') {
+                document.getElementById('powerupUsedRow').classList.remove('hidden');
+                const powerupNames = {
+                    'shield': '🛡️ Shield',
+                    'double': '⚡ Double Points',
+                    'reveal': '💡 Reveal Answer'
+                };
+                document.getElementById('powerupUsedName').textContent = powerupNames[selectedPowerUp];
+            }
+            
             document.getElementById('emojiResult').textContent = answerResults.join('');
             
             // Check for rank up
@@ -812,14 +1185,14 @@
                 let html = '<div class="rank-up-title">🎉 RANK UP! 🎉</div>';
                 html += `<div class="rank-up-icon">${newRank.icon}</div>`;
                 html += `<div class="rank-up-name">You are now ${newRank.name === "LEGENDARY" ? "" : "a "}${newRank.name}!</div>`;
+                html += '<div style="margin-top: 20px; font-size: 1.1em;">⚡ POWER-UPS REFRESHED!</div>';
+                html += '<div style="margin-top: 10px;">🛡️ Shield: 1 | ⚡ Double: 1 | 💡 Reveal: 1</div>';
                 
                 const nextRank = getNextRank(newRank);
                 if (nextRank) {
-                    html += `<div style="margin-top: 20px; font-size: 1.1em;">Career Score: ${stats.totalScore.toLocaleString()}</div>`;
-                    html += `<div style="margin-top: 10px;">Next: ??? ${nextRank.icon} at ${nextRank.minScore.toLocaleString()}</div>`;
+                    html += `<div style="margin-top: 15px;">Next: ??? ${nextRank.icon} at ${nextRank.minScore.toLocaleString()}</div>`;
                 } else {
-                    html += '<div style="margin-top: 20px; font-size: 1.1em;">You have reached the ultimate rank!</div>';
-                    html += '<div style="margin-top: 10px;">You are among the elite few.</div>';
+                    html += '<div style="margin-top: 15px;">You have reached the ultimate rank!</div>';
                 }
                 
                 rankUpBanner.innerHTML = html;
@@ -834,22 +1207,117 @@
             document.getElementById('endScreen').classList.remove('hidden');
         }
 
-        function shareResult() {
+        function getTodayResult() {
+            const quizNum = getQuizNumber();
             const stats = loadStats();
             const currentRank = getRank(stats.totalScore);
-            const quizNum = getQuizNumber();
             const accuracy = Math.round((correctAnswers / 10) * 100);
             
             let text = `🧠 Pop Quiz Daily #${quizNum}\n`;
-            text += `📊 Score: ${score.toLocaleString()} points\n`;
+            text += `📊 Score: ${score.toLocaleString()} points`;
+            if (selectedPowerUp === 'double') {
+                text += ' (2x boost!)';
+            }
+            text += `\n`;
             text += `✅ Correct: ${correctAnswers}/10 (${accuracy}%)\n`;
             text += `🔥 Peak Multiplier: ${peakMultiplier}x\n`;
+            
+            if (selectedPowerUp !== 'none') {
+                const powerupNames = {
+                    'shield': '🛡️ Power-Up: Shield',
+                    'double': '⚡ Power-Up: Double Points',
+                    'reveal': '💡 Power-Up: Reveal Answer'
+                };
+                text += powerupNames[selectedPowerUp] + '\n';
+            }
+            
             text += `🏆 Rank: ${currentRank.name} ${currentRank.icon} (${stats.totalScore.toLocaleString()} total)\n\n`;
             text += answerResults.join('');
             
+            return text;
+        }
+
+        function shareResult() {
+            const text = getTodayResult();
             navigator.clipboard.writeText(text).then(() => {
                 alert('Result copied to clipboard!');
             });
+        }
+
+        function shareTodayResult() {
+            const text = getTodayResult();
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Today\'s result copied to clipboard!');
+            });
+        }
+
+        function shareOverallStats() {
+            const stats = loadStats();
+            const currentRank = getRank(stats.totalScore);
+            const avgScore = stats.totalGames > 0 ? Math.round(stats.totalScore / stats.totalGames) : 0;
+            const overallAcc = stats.totalQuestions > 0 ? Math.round((stats.totalCorrect / stats.totalQuestions) * 100) : 0;
+            
+            let text = `🧠 Pop Quiz Daily - Overall Stats\n\n`;
+            text += `📊 Total Games: ${stats.totalGames}\n`;
+            text += `🏆 Total Score: ${stats.totalScore.toLocaleString()}\n`;
+            text += `⭐ Best Score: ${stats.bestScore.toLocaleString()}\n`;
+            text += `📈 Average: ${avgScore.toLocaleString()}\n\n`;
+            text += `✅ Total Correct: ${stats.totalCorrect}/${stats.totalQuestions} (${overallAcc}%)\n`;
+            text += `🎯 Perfect Games: ${stats.perfectGames}\n\n`;
+            text += `🏆 Rank: ${currentRank.name} ${currentRank.icon}\n`;
+            text += `Career Score: ${stats.totalScore.toLocaleString()}`;
+            
+            const nextRank = getNextRank(currentRank);
+            if (nextRank) {
+                text += ` / ${nextRank.minScore.toLocaleString()}`;
+            }
+            
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Overall stats copied to clipboard!');
+            });
+        }
+
+        function showAllTimeStats() {
+            const stats = loadStats();
+            const powerups = loadPowerUps();
+            
+            document.getElementById('totalGames').textContent = stats.totalGames;
+            document.getElementById('totalScore').textContent = stats.totalScore.toLocaleString();
+            document.getElementById('bestScore').textContent = stats.bestScore.toLocaleString();
+            const avgScore = stats.totalGames > 0 ? Math.round(stats.totalScore / stats.totalGames) : 0;
+            document.getElementById('avgScore').textContent = avgScore.toLocaleString();
+            document.getElementById('totalCorrect').textContent = stats.totalCorrect;
+            document.getElementById('totalQuestions').textContent = stats.totalQuestions;
+            const overallAcc = stats.totalQuestions > 0 ? Math.round((stats.totalCorrect / stats.totalQuestions) * 100) : 0;
+            document.getElementById('overallAccuracy').textContent = overallAcc;
+            document.getElementById('perfectGames').textContent = stats.perfectGames;
+
+            document.getElementById('statShields').textContent = powerups.shield;
+            document.getElementById('statDouble').textContent = powerups.double;
+            document.getElementById('statReveal').textContent = powerups.reveal;
+
+            renderRankSection('statsRankSection', stats.totalScore);
+
+            hideAllScreens();
+            document.getElementById('statsScreen').classList.remove('hidden');
+        }
+
+        function backToStart() {
+            hideAllScreens();
+            if (hasPlayedToday()) {
+                document.getElementById('alreadyPlayedScreen').classList.remove('hidden');
+            } else {
+                document.getElementById('startScreen').classList.remove('hidden');
+            }
+        }
+
+        function hideAllScreens() {
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('alreadyPlayedScreen').classList.add('hidden');
+            document.getElementById('powerupScreen').classList.add('hidden');
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('endScreen').classList.add('hidden');
+            document.getElementById('statsScreen').classList.add('hidden');
         }
 
         // Initialize
