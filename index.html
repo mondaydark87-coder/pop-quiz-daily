@@ -1157,6 +1157,18 @@
         function endQuiz() {
             markAsPlayed();
             
+            // Save today's quiz result for sharing later
+            const quizNum = getQuizNumber();
+            localStorage.setItem('todayQuizResult', JSON.stringify({
+                score: score,
+                correct: correctAnswers,
+                multiplier: peakMultiplier,
+                powerup: selectedPowerUp,
+                results: answerResults,
+                quizNumber: quizNum,
+                date: new Date().toISOString().split('T')[0]
+            }));
+            
             const stats = updateStats(score, correctAnswers);
             const newRank = getRank(stats.totalScore);
             
@@ -1208,31 +1220,64 @@
         }
 
         function getTodayResult() {
-            const quizNum = getQuizNumber();
+            // Try to load today's result from localStorage
+            const savedResult = localStorage.getItem('todayQuizResult');
+            const today = new Date().toISOString().split('T')[0];
+            
+            let quizData;
+            
+            if (savedResult) {
+                const parsed = JSON.parse(savedResult);
+                // Check if it's actually from today
+                if (parsed.date === today) {
+                    quizData = parsed;
+                } else {
+                    // Old data, use current variables (fallback)
+                    quizData = {
+                        score: score,
+                        correct: correctAnswers,
+                        multiplier: peakMultiplier,
+                        powerup: selectedPowerUp,
+                        results: answerResults,
+                        quizNumber: getQuizNumber()
+                    };
+                }
+            } else {
+                // No saved data, use current variables
+                quizData = {
+                    score: score,
+                    correct: correctAnswers,
+                    multiplier: peakMultiplier,
+                    powerup: selectedPowerUp,
+                    results: answerResults,
+                    quizNumber: getQuizNumber()
+                };
+            }
+            
             const stats = loadStats();
             const currentRank = getRank(stats.totalScore);
-            const accuracy = Math.round((correctAnswers / 10) * 100);
+            const accuracy = Math.round((quizData.correct / 10) * 100);
             
-            let text = `🧠 Pop Quiz Daily #${quizNum}\n`;
-            text += `📊 Score: ${score.toLocaleString()} points`;
-            if (selectedPowerUp === 'double') {
+            let text = `🧠 Pop Quiz Daily #${quizData.quizNumber}\n`;
+            text += `📊 Score: ${quizData.score.toLocaleString()} points`;
+            if (quizData.powerup === 'double') {
                 text += ' (2x boost!)';
             }
             text += `\n`;
-            text += `✅ Correct: ${correctAnswers}/10 (${accuracy}%)\n`;
-            text += `🔥 Peak Multiplier: ${peakMultiplier}x\n`;
+            text += `✅ Correct: ${quizData.correct}/10 (${accuracy}%)\n`;
+            text += `🔥 Peak Multiplier: ${quizData.multiplier}x\n`;
             
-            if (selectedPowerUp !== 'none') {
+            if (quizData.powerup !== 'none') {
                 const powerupNames = {
                     'shield': '🛡️ Power-Up: Shield',
                     'double': '⚡ Power-Up: Double Points',
                     'reveal': '💡 Power-Up: Reveal Answer'
                 };
-                text += powerupNames[selectedPowerUp] + '\n';
+                text += powerupNames[quizData.powerup] + '\n';
             }
             
             text += `🏆 Rank: ${currentRank.name} ${currentRank.icon} (${stats.totalScore.toLocaleString()} total)\n\n`;
-            text += answerResults.join('');
+            text += quizData.results.join('');
             
             return text;
         }
